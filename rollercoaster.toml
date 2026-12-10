@@ -21,6 +21,10 @@ zsk_size = 1536
 [[algorithms]]
 algorithm = "ECDSAP256SHA256"
 
+#[[algorithms]]
+#ksk_algorithm = "MLDSA44"
+#zsk_algorithm = "ECDSAP384SHA384"
+
 #[algorithms.2]
 #algorithm = "PRIVATEDNS"
 #algorithm_prefix = "unknown.r00t-servers.net"

@@ -33,11 +33,23 @@ class SignerMode(StrEnum):
 
 
 class AlgorithmSetting(BaseModel):
-    algorithm: str
+    algorithm: str | None = None
+    ksk_algorithm: str | None = None
+    zsk_algorithm: str | None = None
     algorithm_prefix: FqdnString | None = None
     key_size: int | None = None
     ksk_size: int | None = None
     zsk_size: int | None = None
+
+    @model_validator(mode="after")
+    def check_algorithm(self) -> "AlgorithmSetting":
+        if self.algorithm is None and self.ksk_algorithm is not None and self.zsk_algorithm is not None:
+            return self
+        if self.algorithm and self.ksk_algorithm is None and self.zsk_algorithm is None:
+            self.ksk_algorithm = self.algorithm
+            self.zsk_algorithm = self.algorithm
+            return self
+        raise ValueError("Set algorithm only or both ksk_algorithm/zsk_algorithm")
 
     @model_validator(mode="after")
     def check_key_size(self) -> "AlgorithmSetting":

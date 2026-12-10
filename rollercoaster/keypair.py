@@ -13,7 +13,7 @@ from dns.rdtypes.dnskeybase import Flag
 logger = logging.getLogger(__name__)
 
 
-PRETTY_ALGORTIHM = {
+PRETTY_ALGORITHM = {
     Algorithm.RSAMD5: "RSA/MD5",
     Algorithm.DSA: "DSA",
     Algorithm.RSASHA1: "RSA/SHA1",
@@ -48,7 +48,7 @@ class KeyPair:
 
     @property
     def algorithm_name(self) -> str:
-        return PRETTY_ALGORTIHM.get(self.algorithm, self.algorithm.name)
+        return PRETTY_ALGORITHM.get(self.algorithm, self.algorithm.name)
 
     @property
     def dnskey(self) -> DNSKEY:

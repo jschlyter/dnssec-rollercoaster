@@ -76,23 +76,43 @@ class KeyRing(ABC):
             del self.keypairs[0]["zsk-q4"]
 
         for a, keyspec in enumerate(self.keyspecs):
-            prefix = "a" + str(int(keyspec["algorithm"]))
+            ksk_prefix = "a" + str(int(keyspec["ksk_algorithm"]))
+            zsk_prefix = "a" + str(int(keyspec["zsk_algorithm"]))
+
             if "ksk" not in self.keypairs[a]:
-                logger.info("Generating new KSK(%d)", a)
+                keyspace_template = keyspec.copy()
+                if ksk_algorithm := keyspace_template.pop("ksk_algorithm", None):
+                    keyspace_template["algorithm"] = ksk_algorithm
+                keyspace_template.pop("zsk_algorithm", None)
+                logger.info(
+                    "Generating new KSK(%d) algorithm %s",
+                    a,
+                    keyspace_template["algorithm"].name,
+                )
                 self.keypairs[a]["ksk"] = KeyPair.generate(
-                    name=f"{prefix}-ksk",
+                    name=f"{ksk_prefix}-ksk",
                     ksk=True,
-                    **keyspec,
+                    **keyspace_template,
                 )
             else:
                 logger.debug("Keeping existing KSK(%d)", a)
+
             for q in range(1, 5):
                 if f"zsk-q{q}" not in self.keypairs[a]:
-                    logger.info("Generating new ZSK(%d) for quarter %d", a, q)
+                    keyspace_template = keyspec.copy()
+                    keyspace_template.pop("ksk_algorithm", None)
+                    if zsk_algorithm := keyspace_template.pop("zsk_algorithm", None):
+                        keyspace_template["algorithm"] = zsk_algorithm
+                    logger.info(
+                        "Generating new ZSK(%d) for quarter %d, algorithm %s",
+                        a,
+                        q,
+                        keyspace_template["algorithm"].name,
+                    )
                     self.keypairs[a][f"zsk-q{q}"] = KeyPair.generate(
-                        name=f"{prefix}-zsk-q{q}",
+                        name=f"{zsk_prefix}-zsk-q{q}",
                         ksk=False,
-                        **keyspec,
+                        **keyspace_template,
                     )
                 else:
                     logger.debug("Keeping existing ZSK(%d) for quarter %d", a, q)

@@ -122,8 +122,9 @@ def get_keyring(settings: Settings) -> KeyRing:
         ]
 
     for k in keyspecs:
-        if isinstance(k["algorithm"], str):
-            k["algorithm"] = Algorithm[k["algorithm"].upper()]
+        for key_type in ["algorithm", "ksk_algorithm", "zsk_algorithm"]:
+            if key_type in k and isinstance(k[key_type], str):
+                k[key_type] = Algorithm[k[key_type].upper()]
 
     return keyring_cls(filename=settings.keyring, keyspecs=keyspecs)
 
